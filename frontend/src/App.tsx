@@ -4,6 +4,7 @@ import { api, setUnauthorizedHandler } from './api'
 import BottomNav from './components/BottomNav'
 import Admin from './pages/Admin'
 import Home from './pages/Home'
+import HoldingForm from './pages/HoldingForm'
 import Login from './pages/Login'
 import Search from './pages/Search'
 import StockDetail from './pages/StockDetail'
@@ -38,6 +39,7 @@ export default function App() {
       <main className="content">
         <Routes>
           <Route path="/" element={<Home me={me} onLogout={() => setMe(null)} />} />
+          <Route path="/holdings/:id" element={<HoldingForm />} />
           <Route path="/search" element={<Search />} />
           <Route path="/watchlist" element={<Watchlist />} />
           <Route path="/stock/:code" element={<StockDetail />} />

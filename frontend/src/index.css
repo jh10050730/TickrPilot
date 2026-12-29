@@ -377,3 +377,57 @@ button.primary-small {
 .small-text {
   font-size: 16px;
 }
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-head h2 {
+  margin: 0;
+}
+
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--down);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.list-card .list {
+  margin-top: 4px;
+}
+
+.holding-row {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.right {
+  text-align: right;
+}
+
+.picked {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+button.pick-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+  min-height: 64px;
+}
