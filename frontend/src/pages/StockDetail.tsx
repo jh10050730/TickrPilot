@@ -4,6 +4,7 @@ import { api, ApiError } from '../api'
 import Analysis from '../components/Analysis'
 import PriceChange from '../components/PriceChange'
 import PriceChart, { type Candle } from '../components/PriceChart'
+import { StockAvatar } from '../components/StockRow'
 import { formatDate, marketLabel, won } from '../format'
 
 type Status = { as_of: string | null; stale: boolean; provisional: boolean }
@@ -126,72 +127,85 @@ export default function StockDetail() {
   if (!detail) return <Loading />
 
   return (
-    <section>
-      <div className="detail-head">
-        <div>
-          <h1 className="stock-title">{detail.name}</h1>
-          <p className="row-sub">
-            {detail.code} · {marketLabel(detail.market)}
-          </p>
-        </div>
-        <button
-          type="button"
-          className={detail.in_watchlist ? 'watch-toggle on' : 'watch-toggle'}
-          aria-pressed={detail.in_watchlist}
-          disabled={watchBusy}
-          onClick={toggleWatch}
-        >
-          <span aria-hidden="true">{detail.in_watchlist ? '★' : '☆'}</span>
-          {detail.in_watchlist ? '관심 종목' : '관심 추가'}
-        </button>
+    <div className="detail">
+      <div className="detail-main">
+        <section className="panel detail-top">
+          <div className="detail-head">
+            <StockAvatar code={detail.code} name={detail.name} size={52} />
+            <div className="detail-title">
+              <h1 className="stock-title">{detail.name}</h1>
+              <p className="muted">
+                {marketLabel(detail.market)} · {detail.code}
+              </p>
+            </div>
+            <button
+              type="button"
+              className={detail.in_watchlist ? 'watch-toggle on' : 'watch-toggle'}
+              aria-pressed={detail.in_watchlist}
+              disabled={watchBusy}
+              onClick={toggleWatch}
+            >
+              <span aria-hidden="true">{detail.in_watchlist ? '★' : '☆'}</span>
+              {detail.in_watchlist ? '관심 종목' : '관심 추가'}
+            </button>
+          </div>
+          {watchError && (
+            <p className="error" role="alert">
+              {watchError}
+            </p>
+          )}
+
+          {detail.price === null ? (
+            <p className="notice">아직 가격 정보를 받지 못했어요. 잠시 뒤 다시 열어 주세요</p>
+          ) : (
+            <div className="quote">
+              <p className="big-price">{won(detail.price)}</p>
+              <p>
+                <PriceChange change={detail.change} rate={detail.change_rate} />
+              </p>
+              <p className="muted">{formatDate(detail.as_of)} 기준</p>
+            </div>
+          )}
+          <StatusNotice status={detail} />
+        </section>
+
+        <section className="panel">
+          <div className="tabs" role="group" aria-label="기간 선택">
+            {PERIODS.map((p) => (
+              <button
+                key={p.key}
+                type="button"
+                className={period === p.key ? 'tab active' : 'tab'}
+                aria-pressed={period === p.key}
+                onClick={() => setPeriod(p.key)}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+          {prices && prices.candles.length > 0 ? (
+            <>
+              <PriceChart candles={prices.candles} />
+              <p className="chart-caption">위: 하루 가격 (빨강 오른 날, 파랑 내린 날) · 아래: 거래된 주식 수</p>
+            </>
+          ) : (
+            <p className="muted pad">{prices ? '그래프로 보여줄 가격이 없어요' : '그래프를 불러오는 중이에요…'}</p>
+          )}
+        </section>
       </div>
-      {watchError && (
-        <p className="error" role="alert">
-          {watchError}
-        </p>
-      )}
 
-      {detail.price === null ? (
-        <p className="notice">아직 가격 정보를 받지 못했어요. 잠시 뒤 다시 열어 주세요</p>
-      ) : (
-        <div className="quote">
-          <p className="big-price">{won(detail.price)}</p>
-          <p>
-            <PriceChange change={detail.change} rate={detail.change_rate} />
-          </p>
-          <p className="muted">{formatDate(detail.as_of)} 기준</p>
-        </div>
-      )}
-      <StatusNotice status={detail} />
-
-      <div className="period" role="group" aria-label="기간 선택">
-        {PERIODS.map((p) => (
-          <button
-            key={p.key}
-            type="button"
-            className={period === p.key ? 'chip active' : 'chip'}
-            aria-pressed={period === p.key}
-            onClick={() => setPeriod(p.key)}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
-
-      {prices && prices.candles.length > 0 ? (
-        <>
-          <PriceChart candles={prices.candles} />
-          <p className="chart-caption">
-            위: 하루 가격 (빨강 오른 날, 파랑 내린 날) · 아래: 거래된 주식 수
-          </p>
-        </>
-      ) : (
-        prices && <p className="muted">그래프로 보여줄 가격이 없어요</p>
-      )}
-      <Analysis code={detail.code} />
-      <Link to={`/mock?code=${encodeURIComponent(detail.code)}`} className="card link-card">
-        이 종목 연습으로 사고팔기 (모의 투자) ›
-      </Link>
-    </section>
+      <aside className="detail-side">
+        <Link to={`/mock?code=${encodeURIComponent(detail.code)}`} className="panel mock-cta">
+          <span>
+            <strong>연습으로 사고팔기</strong>
+            <span className="muted">모의 투자 · 실제 돈 아님</span>
+          </span>
+          <span className="chevron" aria-hidden="true">
+            ›
+          </span>
+        </Link>
+        <Analysis code={detail.code} />
+      </aside>
+    </div>
   )
 }

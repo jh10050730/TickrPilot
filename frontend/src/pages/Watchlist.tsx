@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api'
-import PriceChange from '../components/PriceChange'
-import { formatDate, won } from '../format'
+import StockRow from '../components/StockRow'
+import { formatDate, marketLabel } from '../format'
 
 type Item = {
   code: string
@@ -40,52 +40,52 @@ export default function Watchlist() {
     }
   }
 
+  const asOf = items?.find((i) => i.as_of)?.as_of ?? null
+
   return (
-    <section>
-      <h1>관심</h1>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {!items && !error && <p className="muted">불러오는 중이에요…</p>}
-      {items && items.length === 0 && (
-        <p className="muted">
-          관심 종목이 없어요. <Link to="/search">검색</Link>에서 종목을 열고 "관심 추가"를 눌러
-          보세요.
-        </p>
-      )}
-      {items && items.length > 0 && (
-        <ul className="list">
-          {items.map((item) => (
-            <li key={item.code} className="watch-row">
-              <Link to={`/stock/${item.code}`} className="list-row">
-                <span className="row-main">{item.name}</span>
-                {item.price === null ? (
-                  <span className="muted">가격 정보 없음</span>
-                ) : (
-                  <>
-                    <span className="row-price">
-                      {won(item.price)}{' '}
-                      <span className="row-sub">({formatDate(item.as_of)} 기준)</span>
-                    </span>
-                    <PriceChange change={item.change} rate={item.change_rate} />
-                  </>
-                )}
-                {item.stale && <span className="stale-tag">업데이트 실패 · 마지막 저장값</span>}
-              </Link>
-              <button
-                type="button"
-                className="secondary small"
-                onClick={() => remove(item)}
-                disabled={removing === item.code}
-              >
-                빼기
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <div>
+      <h1>관심 종목</h1>
+      <section className="panel">
+        {asOf && <p className="muted pad-top">{formatDate(asOf)} 가격 기준</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        {!items && !error && <p className="muted pad">불러오는 중이에요…</p>}
+        {items && items.length === 0 && (
+          <div className="empty">
+            <p className="muted">관심 종목이 없어요. 종목 화면에서 ☆를 눌러 더해 보세요.</p>
+            <Link to="/search" className="button-link">
+              종목 찾으러 가기
+            </Link>
+          </div>
+        )}
+        {items && items.length > 0 && (
+          <ul className="rows">
+            {items.map((item) => (
+              <li key={item.code} className="row-with-action">
+                <StockRow
+                  code={item.code}
+                  name={item.name}
+                  price={item.price}
+                  rate={item.change_rate}
+                  sub={item.stale ? '업데이트 실패 · 마지막 저장값' : marketLabel(item.market)}
+                />
+                <button
+                  type="button"
+                  className="ghost"
+                  onClick={() => remove(item)}
+                  disabled={removing === item.code}
+                  aria-label={`${item.name} 관심 종목에서 빼기`}
+                >
+                  빼기
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
   )
 }

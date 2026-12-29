@@ -30,7 +30,7 @@ export default function Analysis({ code }: { code: string }) {
   }, [code])
 
   return (
-    <div className="card analysis">
+    <div className="panel analysis">
       <div className="card-head">
         <h2>가격 흐름 분석</h2>
         <span className="tag">참고용</span>

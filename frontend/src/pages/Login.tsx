@@ -3,8 +3,12 @@ import { api, ApiError } from '../api'
 
 type Mode = 'login' | 'signup' | 'sent'
 
+// 아이디·비밀번호에는 한글을 넣을 수 없다
+const HANGUL = /[\u1100-\u11ff\u3130-\u318f\ua960-\ua97f\uac00-\ud7af\ud7b0-\ud7ff]/
+
 export default function Login({ onSuccess }: { onSuccess: () => void }) {
   const [mode, setMode] = useState<Mode>('login')
+  const [name, setName] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [password2, setPassword2] = useState('')
@@ -24,14 +28,16 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
       setError('아이디와 비밀번호를 넣어 주세요')
       return
     }
-    if (mode === 'signup' && password !== password2) {
-      setError('두 번 넣은 비밀번호가 달라요')
-      return
+    if (mode === 'signup') {
+      if (!name.trim()) return setError('이름을 넣어 주세요')
+      if (HANGUL.test(username)) return setError('아이디에는 한글을 넣을 수 없어요')
+      if (HANGUL.test(password)) return setError('비밀번호에는 한글을 넣을 수 없어요')
+      if (password !== password2) return setError('두 번 넣은 비밀번호가 달라요')
     }
     setBusy(true)
     setError('')
     try {
-      const body = JSON.stringify({ username: username.trim(), password })
+      const body = JSON.stringify({ username: username.trim(), password, name: name.trim() })
       if (mode === 'signup') {
         await api('/signup', { method: 'POST', body })
         switchTo('sent')
@@ -69,12 +75,27 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
       <h1 className="brand">TickrPilot</h1>
       <p className="muted">{signup ? '가입 신청 후 관리자가 승인하면 쓸 수 있어요' : '가족 주식 보기 · 모의 투자'}</p>
       <form onSubmit={submit} className="card form">
+        {signup && (
+          <>
+            <label htmlFor="name" className="label">
+              이름 (화면에 보여요)
+            </label>
+            <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+          </>
+        )}
         <label htmlFor="id" className="label">
-          아이디
+          아이디{signup && ' (한글 안 됨, 4글자 이상)'}
         </label>
-        <input id="id" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus />
+        <input
+          id="id"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+        />
         <label htmlFor="pw" className="label">
-          비밀번호{signup && ' (6글자 이상)'}
+          비밀번호{signup && ' (한글 안 됨, 6글자 이상)'}
         </label>
         <input
           id="pw"

@@ -7,7 +7,7 @@ const icon = (path: ReactNode) => (
   </svg>
 )
 
-const items = [
+const NAV_ITEMS = [
   { to: '/', label: '홈', icon: icon(<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />) },
   {
     to: '/search',
@@ -26,7 +26,7 @@ const items = [
   },
   {
     to: '/mock',
-    label: '자산',
+    label: '모의 투자',
     icon: icon(
       <>
         <rect x="3" y="6" width="18" height="14" rx="2" />
@@ -36,10 +36,12 @@ const items = [
   },
 ]
 
-export default function BottomNav() {
+/** 휴대폰: 아래 메뉴 / 데스크톱: 왼쪽 메뉴 (모양은 CSS가 바꾼다) */
+export default function BottomNav({ extra }: { extra?: ReactNode }) {
   return (
-    <nav className="bottom-nav" aria-label="하단 메뉴">
-      {items.map((item) => (
+    <nav className="nav" aria-label="메뉴">
+      <span className="nav-brand">TickrPilot</span>
+      {NAV_ITEMS.map((item) => (
         <NavLink
           key={item.to}
           to={item.to}
@@ -50,6 +52,7 @@ export default function BottomNav() {
           <span>{item.label}</span>
         </NavLink>
       ))}
+      {extra}
     </nav>
   )
 }

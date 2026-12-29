@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api'
 
-type User = { id: number; username: string; role: string; status: 'pending' | 'approved' | 'rejected'; created_at: string }
+type User = { id: number; username: string; name: string; role: string; status: 'pending' | 'approved' | 'rejected'; created_at: string }
 
 const STATUS_LABEL = { pending: '승인 기다림', approved: '사용 중', rejected: '거절됨' }
 
@@ -20,7 +20,7 @@ export default function Admin({ myId }: { myId: number }) {
 
   async function change(user: User, action: 'approve' | 'reject') {
     const word = action === 'approve' ? '승인' : '거절'
-    if (!window.confirm(`${user.username} 님을 ${word}할까요?`)) return
+    if (!window.confirm(`${user.name || user.username} 님을 ${word}할까요?`)) return
     try {
       await api(`/admin/users/${user.id}/${action}`, { method: 'POST' })
       load()
@@ -42,11 +42,13 @@ export default function Admin({ myId }: { myId: number }) {
       )}
       {users === null && !error && <p className="muted">불러오는 중이에요…</p>}
       {users && (
-        <ul className="list card">
+        <ul className="list panel">
           {users.map((u) => (
             <li key={u.id} className="list-row admin-row">
               <div>
-                <div className="row-main">{u.username}</div>
+                <div className="row-main">
+                  {u.name || u.username} <span className="muted">({u.username})</span>
+                </div>
                 <div className="muted small-text">
                   {u.role === 'admin' ? '관리자' : STATUS_LABEL[u.status]} · {u.created_at.slice(0, 10)} 신청
                 </div>

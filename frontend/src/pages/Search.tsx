@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api'
+import Rankings from '../components/Rankings'
+import StockRow from '../components/StockRow'
 import { formatDate, marketLabel } from '../format'
 
 type Item = { code: string; name: string; market: string }
@@ -37,59 +38,64 @@ export default function Search() {
     }
   }, [q])
 
-  // 검색칸을 비우면 이전 결과와 오류를 숨긴다
+  // 검색칸을 비우면 이전 결과를 숨기고 순위를 보여 준다
   const hasQuery = q.trim() !== ''
   const result = hasQuery ? lastResult : null
   const error = hasQuery ? lastError : ''
   const loading = hasQuery && busy
 
   return (
-    <section>
+    <div className="search-page">
       <h1>검색</h1>
-      <label htmlFor="q" className="label">
-        종목 이름이나 번호
-      </label>
-      <input
-        id="q"
-        type="search"
-        placeholder="예: 삼성전자, 005930"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        autoComplete="off"
-        enterKeyHint="search"
-      />
+      <div className="search-box">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-4-4" />
+        </svg>
+        <input
+          id="q"
+          type="search"
+          aria-label="종목 이름이나 번호"
+          placeholder="종목 이름이나 번호 (예: 삼성전자)"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          autoComplete="off"
+          enterKeyHint="search"
+        />
+      </div>
 
-      {loading && <p className="muted">찾는 중이에요…</p>}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      {!hasQuery && <Rankings title="지금 많이 보는 종목" limit={20} />}
 
-      {result && result.stale && (
-        <p className="notice" role="status">
-          업데이트 실패 — 종목 목록은 {formatDate(result.as_of)} 기준 마지막 저장값이에요
-        </p>
+      {hasQuery && (
+        <section className="panel">
+          {loading && <p className="muted pad">찾는 중이에요…</p>}
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          {result?.stale && (
+            <p className="notice" role="status">
+              업데이트 실패 — 종목 목록은 {formatDate(result.as_of)} 기준 마지막 저장값이에요
+            </p>
+          )}
+          {result && !loading && result.items.length === 0 && <p className="muted pad">찾는 종목이 없어요</p>}
+          {result && result.items.length > 0 && (
+            <ul className="rows">
+              {result.items.map((item) => (
+                <li key={item.code}>
+                  <StockRow
+                    code={item.code}
+                    name={item.name}
+                    sub={`${marketLabel(item.market)} · ${item.code}`}
+                    right={<span className="chevron" aria-hidden="true">›</span>}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
-
-      {result && !loading && result.items.length === 0 && (
-        <p className="muted">찾는 종목이 없어요</p>
-      )}
-
-      {result && result.items.length > 0 && (
-        <ul className="list">
-          {result.items.map((item) => (
-            <li key={item.code}>
-              <Link to={`/stock/${item.code}`} className="list-row">
-                <span className="row-main">{item.name}</span>
-                <span className="row-sub">
-                  {item.code} · {marketLabel(item.market)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    </div>
   )
 }
