@@ -85,6 +85,20 @@ CREATE TABLE IF NOT EXISTS mock_trades (
     traded_at TEXT NOT NULL,
     reason    TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS auto_orders (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id      INTEGER NOT NULL REFERENCES users(id),
+    code         TEXT NOT NULL,
+    quantity     INTEGER NOT NULL CHECK (quantity > 0),
+    target_price INTEGER NOT NULL,
+    stop_price   INTEGER NOT NULL,
+    status       TEXT NOT NULL CHECK (status IN ('active', 'done', 'stopped')),
+    result       TEXT,
+    created_at   TEXT NOT NULL,
+    done_at      TEXT,
+    done_price   INTEGER
+);
 """
 
 KST = timezone(timedelta(hours=9))

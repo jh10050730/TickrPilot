@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
+import AutoOrders from '../components/AutoOrders'
 import { ARROW, direction, formatDate, won } from '../format'
 
 type Position = {
@@ -190,6 +191,8 @@ export default function Mock() {
         </div>
       )}
 
+      {account && <AutoOrders positions={account.positions} onChange={load} />}
+
       {trades.length > 0 && (
         <div className="card list-card">
           <h2>최근 거래</h2>
@@ -203,7 +206,7 @@ export default function Mock() {
                   </div>
                 </div>
                 <span className={t.side === 'buy' ? 'change up' : 'change down'}>
-                  {t.side === 'buy' ? '샀어요' : '팔았어요'}
+                  {t.side === 'buy' ? '샀어요' : t.reason === 'auto_target' ? '목표가로 팔았어요' : t.reason === 'auto_stop' ? '손절가로 팔았어요' : '팔았어요'}
                 </span>
               </li>
             ))}

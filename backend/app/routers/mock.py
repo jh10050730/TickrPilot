@@ -73,6 +73,9 @@ def execute_trade(conn: sqlite3.Connection, user_id: int, code: str, side: str,
 
 @router.get("/account")
 def account(user: dict = Depends(current_user), conn: sqlite3.Connection = Depends(get_db)):
+    from .auto_orders import process_user  # 서로 부르는 관계라 여기서 불러온다
+
+    process_user(conn, user["id"])  # 확정된 가격으로 자동주문 먼저 처리
     cash = ensure_account(conn, user["id"])
     rows = conn.execute(
         """SELECT p.code, s.name, s.market, p.quantity, p.avg_price FROM mock_positions p
