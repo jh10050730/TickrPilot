@@ -5,9 +5,10 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
 from . import auth, db
+from .routers import stocks
 
 
 @asynccontextmanager
@@ -21,5 +22,5 @@ app = FastAPI(title="TICKER", lifespan=lifespan, docs_url=None, redoc_url=None, 
 # 로그인 API (로그인 없이 쓸 수 있는 유일한 API)
 app.include_router(auth.router)
 
-# 데이터 API는 3단계부터 아래처럼 붙인다. 모두 로그인 필요.
-# app.include_router(stocks.router, dependencies=[Depends(auth.require_login)])
+# 데이터 API: 모두 로그인 필요
+app.include_router(stocks.router, dependencies=[Depends(auth.require_login)])

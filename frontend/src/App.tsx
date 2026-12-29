@@ -5,6 +5,7 @@ import BottomNav from './components/BottomNav'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Search from './pages/Search'
+import StockDetail from './pages/StockDetail'
 import Watchlist from './pages/Watchlist'
 
 type AuthState = 'checking' | 'in' | 'out'
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/" element={<Home onLogout={() => setAuth('out')} />} />
           <Route path="/search" element={<Search />} />
           <Route path="/watchlist" element={<Watchlist />} />
+          <Route path="/stock/:code" element={<StockDetail />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
