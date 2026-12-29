@@ -1,0 +1,148 @@
+/* 기준: 본문 18px 이상, 버튼 48px 이상, 휴대폰 우선 */
+:root {
+  --up: #d60000; /* 상승 빨강 ▲ */
+  --down: #0051c7; /* 하락 파랑 ▼ */
+  --flat: #666666;
+  --text: #111111;
+  --muted: #555555;
+  --line: #dddddd;
+  --bg: #ffffff;
+  --accent: #1a4fd8;
+  --nav-height: 72px;
+
+  font-family:
+    'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  font-size: 28px;
+  margin: 0 0 16px;
+}
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+}
+
+.content {
+  padding: 20px 16px calc(var(--nav-height) + 24px);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.center-message {
+  text-align: center;
+  margin-top: 40vh;
+}
+
+.label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  min-height: 56px;
+  font-size: 22px;
+  padding: 8px 14px;
+  border: 2px solid #999;
+  border-radius: 10px;
+}
+
+input:focus {
+  outline: 3px solid var(--accent);
+  border-color: var(--accent);
+}
+
+button {
+  min-height: 48px;
+  font-size: 18px;
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 16px;
+}
+
+button.primary {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  min-height: 56px;
+  font-size: 20px;
+}
+
+button.primary:disabled {
+  opacity: 0.6;
+}
+
+button.secondary {
+  background: #fff;
+  color: var(--text);
+  border: 2px solid #999;
+}
+
+.error {
+  color: var(--up);
+  font-weight: 700;
+  margin: 12px 0 0;
+}
+
+.login {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 18vh 20px 20px;
+}
+
+/* 하단 메뉴 */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--nav-height);
+  display: flex;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 18px;
+  font-weight: 700;
+  min-height: 48px;
+}
+
+.nav-item.active {
+  color: var(--accent);
+}
+
+.nav-icon {
+  font-size: 24px;
+  line-height: 1;
+}

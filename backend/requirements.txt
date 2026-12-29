@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+finance-datareader
+bcrypt
+itsdangerous
+python-dotenv
+pytest
+httpx
