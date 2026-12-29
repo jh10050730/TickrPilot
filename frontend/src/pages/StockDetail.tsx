@@ -14,6 +14,7 @@ type Detail = Status & {
   price: number | null
   change: number | null
   change_rate: number | null
+  in_watchlist: boolean
 }
 type Prices = Status & { candles: Candle[] }
 type Period = '1m' | '3m' | '1y'
@@ -67,6 +68,31 @@ export default function StockDetail() {
   const [prices, setPrices] = useState<Prices | null>(null)
   const [period, setPeriod] = useState<Period>('3m')
   const [error, setError] = useState('')
+  const [watchBusy, setWatchBusy] = useState(false)
+  const [watchError, setWatchError] = useState('')
+
+  async function toggleWatch() {
+    if (!detail) return
+    setWatchBusy(true)
+    setWatchError('')
+    try {
+      if (detail.in_watchlist) {
+        await api(`/watchlist/${encodeURIComponent(detail.code)}`, { method: 'DELETE' })
+      } else {
+        await api('/watchlist', { method: 'POST', body: JSON.stringify({ code: detail.code }) })
+      }
+      setDetail({ ...detail, in_watchlist: !detail.in_watchlist })
+    } catch (e) {
+      // 이미 있음(409)·이미 없음(404)이면 화면만 맞춘다
+      if (e instanceof ApiError && (e.status === 409 || e.status === 404)) {
+        setDetail({ ...detail, in_watchlist: e.status === 409 })
+      } else {
+        setWatchError(e instanceof ApiError ? e.message : '바꾸지 못했어요')
+      }
+    } finally {
+      setWatchBusy(false)
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -101,10 +127,29 @@ export default function StockDetail() {
 
   return (
     <section>
-      <h1 className="stock-title">{detail.name}</h1>
-      <p className="row-sub">
-        {detail.code} · {marketLabel(detail.market)}
-      </p>
+      <div className="detail-head">
+        <div>
+          <h1 className="stock-title">{detail.name}</h1>
+          <p className="row-sub">
+            {detail.code} · {marketLabel(detail.market)}
+          </p>
+        </div>
+        <button
+          type="button"
+          className={detail.in_watchlist ? 'watch-toggle on' : 'watch-toggle'}
+          aria-pressed={detail.in_watchlist}
+          disabled={watchBusy}
+          onClick={toggleWatch}
+        >
+          <span aria-hidden="true">{detail.in_watchlist ? '★' : '☆'}</span>
+          {detail.in_watchlist ? '관심 종목' : '관심 추가'}
+        </button>
+      </div>
+      {watchError && (
+        <p className="error" role="alert">
+          {watchError}
+        </p>
+      )}
 
       {detail.price === null ? (
         <p className="notice">아직 가격 정보를 받지 못했어요. 잠시 뒤 다시 열어 주세요</p>
