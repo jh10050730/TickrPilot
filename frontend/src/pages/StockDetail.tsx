@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
+import Analysis from '../components/Analysis'
 import PriceChange from '../components/PriceChange'
 import PriceChart, { type Candle } from '../components/PriceChart'
 import { formatDate, marketLabel, won } from '../format'
@@ -142,6 +143,7 @@ export default function StockDetail() {
       ) : (
         prices && <p className="muted">그래프로 보여줄 가격이 없어요</p>
       )}
+      <Analysis code={detail.code} />
       <Link to={`/mock?code=${encodeURIComponent(detail.code)}`} className="card link-card">
         이 종목 연습으로 사고팔기 (모의 투자) ›
       </Link>

@@ -172,6 +172,9 @@ def _refresh_prices(conn: sqlite3.Connection, code: str) -> None:
                 (code, idx.date().isoformat(), int(r["Open"]), int(r["High"]), int(r["Low"]),
                  int(r["Close"]), int(vol))
             )
+        if not rows:
+            # 받은 것이 하나도 없으면(출처 오류) 성공으로 치지 않는다 → 10분 뒤 다시 시도
+            raise ValueError("빈 데이터")
     except Exception as e:
         _log_attempt(conn, code, f"{type(e).__name__}: {e}")
         conn.commit()

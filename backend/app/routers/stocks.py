@@ -113,3 +113,21 @@ def stock_prices(
         "candles": [dict(r) for r in rows],
         **market_data.price_status(conn, code, last["d"]),
     }
+
+
+@router.get("/{code}/analysis")
+def stock_analysis(code: str, conn: sqlite3.Connection = Depends(get_db)):
+    """가격 흐름 분석 (참고용). 데이터가 모자라면 result가 null."""
+    from ..analysis import analyze
+
+    get_stock(conn, code)
+    market_data.refresh_prices(conn, code)
+    rows = conn.execute(
+        "SELECT date, close FROM daily_prices WHERE code = ? ORDER BY date", (code,)
+    ).fetchall()
+    last_date = rows[-1]["date"] if rows else None
+    return {
+        "code": code,
+        "result": analyze([r["close"] for r in rows]),
+        **market_data.price_status(conn, code, last_date),
+    }

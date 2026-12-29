@@ -511,3 +511,25 @@ select {
   color: #0a7f45;
   background: #e7f6ee;
 }
+
+.chance {
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.up-bg {
+  background: #fff0f1;
+}
+
+.down-bg {
+  background: #edf3fd;
+}
+
+.chance-number {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.range {
+  margin: 14px 0 6px;
+}

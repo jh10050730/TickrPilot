@@ -117,6 +117,15 @@ def test_no_data_means_no_price(conn, fake):
     assert q["stale"] is True
 
 
+def test_empty_download_counts_as_failure(conn, fake):
+    """출처가 오류 대신 빈 표를 줄 때도 실패로 보고 10분 뒤 다시 시도한다 (실제로 있었던 일)."""
+    fake["data"] = frame([])
+    market_data.refresh_prices(conn, "005930")
+    assert latest_quote(conn, "005930")["stale"] is True
+    log = conn.execute("SELECT last_success_at, last_error FROM fetch_log").fetchone()
+    assert log["last_success_at"] is None and log["last_error"]
+
+
 def test_nan_rows_skipped(conn, fake):
     fake["data"] = frame([("2026-12-28", float("nan"), 1, 1, 1, 1),
                           ("2026-12-29", 2, 2, 2, 2, float("nan"))])
