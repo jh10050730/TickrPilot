@@ -6,6 +6,7 @@ import Admin from './pages/Admin'
 import Home from './pages/Home'
 import HoldingForm from './pages/HoldingForm'
 import Login from './pages/Login'
+import Mock from './pages/Mock'
 import Search from './pages/Search'
 import StockDetail from './pages/StockDetail'
 import Watchlist from './pages/Watchlist'
@@ -40,6 +41,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home me={me} onLogout={() => setMe(null)} />} />
           <Route path="/holdings/:id" element={<HoldingForm />} />
+          <Route path="/mock" element={<Mock />} />
           <Route path="/search" element={<Search />} />
           <Route path="/watchlist" element={<Watchlist />} />
           <Route path="/stock/:code" element={<StockDetail />} />

@@ -59,6 +59,32 @@ CREATE TABLE IF NOT EXISTS holdings (
     updated_at TEXT NOT NULL,
     UNIQUE (user_id, code)
 );
+
+-- 모의 투자 (연습용 돈)
+CREATE TABLE IF NOT EXISTS mock_accounts (
+    user_id    INTEGER PRIMARY KEY REFERENCES users(id),
+    cash       INTEGER NOT NULL CHECK (cash >= 0),
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS mock_positions (
+    user_id   INTEGER NOT NULL REFERENCES users(id),
+    code      TEXT NOT NULL,
+    quantity  INTEGER NOT NULL CHECK (quantity > 0),
+    avg_price INTEGER NOT NULL,
+    PRIMARY KEY (user_id, code)
+);
+
+CREATE TABLE IF NOT EXISTS mock_trades (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id   INTEGER NOT NULL REFERENCES users(id),
+    code      TEXT NOT NULL,
+    side      TEXT NOT NULL CHECK (side IN ('buy', 'sell')),
+    price     INTEGER NOT NULL,
+    quantity  INTEGER NOT NULL,
+    traded_at TEXT NOT NULL,
+    reason    TEXT NOT NULL
+);
 """
 
 KST = timezone(timedelta(hours=9))

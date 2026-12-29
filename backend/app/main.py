@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 
 from . import auth, db
-from .routers import holdings, stocks, watchlist
+from .routers import holdings, mock, stocks, watchlist
 
 
 @asynccontextmanager
@@ -26,3 +26,4 @@ app.include_router(auth.router)
 app.include_router(stocks.router, dependencies=[Depends(auth.require_login)])
 app.include_router(watchlist.router, dependencies=[Depends(auth.require_login)])
 app.include_router(holdings.router, dependencies=[Depends(auth.require_login)])
+app.include_router(mock.router, dependencies=[Depends(auth.require_login)])

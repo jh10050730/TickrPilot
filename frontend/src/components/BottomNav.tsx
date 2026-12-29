@@ -4,6 +4,7 @@ const items = [
   { to: '/', label: '홈', icon: '🏠' },
   { to: '/search', label: '검색', icon: '🔍' },
   { to: '/watchlist', label: '관심', icon: '⭐' },
+  { to: '/mock', label: '자산', icon: '💰' },
 ]
 
 export default function BottomNav() {
