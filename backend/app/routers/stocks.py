@@ -50,7 +50,7 @@ def search(q: str = Query("", max_length=50), conn: sqlite3.Connection = Depends
 PERIOD_DAYS = {"1m": 31, "3m": 92, "1y": 366}
 
 
-def _get_stock(conn: sqlite3.Connection, code: str) -> sqlite3.Row:
+def get_stock(conn: sqlite3.Connection, code: str) -> sqlite3.Row:
     stock = conn.execute("SELECT code, name, market FROM stocks WHERE code = ?", (code,)).fetchone()
     if stock is None:
         market_data.refresh_stock_list(conn)
@@ -82,7 +82,7 @@ def latest_quote(conn: sqlite3.Connection, code: str) -> dict:
 
 @router.get("/{code}")
 def stock_detail(code: str, conn: sqlite3.Connection = Depends(get_db)):
-    stock = _get_stock(conn, code)
+    stock = get_stock(conn, code)
     market_data.refresh_prices(conn, code)
     in_watchlist = conn.execute("SELECT 1 FROM watchlist WHERE code = ?", (code,)).fetchone()
     return {**dict(stock), **latest_quote(conn, code), "in_watchlist": in_watchlist is not None}
@@ -94,7 +94,7 @@ def stock_prices(
     period: str = Query("3m", pattern="^(1m|3m|1y)$"),
     conn: sqlite3.Connection = Depends(get_db),
 ):
-    _get_stock(conn, code)
+    get_stock(conn, code)
     market_data.refresh_prices(conn, code)
     since = (market_data.now_kst() - timedelta(days=PERIOD_DAYS[period])).date().isoformat()
     rows = conn.execute(
