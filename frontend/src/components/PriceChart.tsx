@@ -16,8 +16,8 @@ export type Candle = {
   volume: number
 }
 
-const UP = '#d60000'
-const DOWN = '#0051c7'
+const UP = '#e0283c'
+const DOWN = '#1b64da'
 
 /** 캔들 그래프(위) + 거래된 주식 수(아래). TradingView 출처 로고는 켜 둔다. */
 export default function PriceChart({ candles }: { candles: Candle[] }) {

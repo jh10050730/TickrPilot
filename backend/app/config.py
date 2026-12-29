@@ -8,7 +8,6 @@ from dotenv import load_dotenv
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BACKEND_DIR / ".env")
 
-APP_PASSWORD_HASH = os.getenv("APP_PASSWORD_HASH", "")
 SECRET_KEY = os.getenv("SECRET_KEY", "")
 DB_PATH = os.getenv("DB_PATH", str(BACKEND_DIR / "data" / "ticker.db"))
 # 배포해서 https로 쓸 때만 true로 바꾼다

@@ -1,15 +1,14 @@
-import bcrypt
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
 from app import auth, config, db, main, market_data
+from conftest import add_user, login
 
 
 @pytest.fixture
 def client(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "DB_PATH", str(tmp_path / "t.db"))
-    monkeypatch.setattr(config, "APP_PASSWORD_HASH", bcrypt.hashpw(b"pw", bcrypt.gensalt()).decode())
     monkeypatch.setattr(config, "SECRET_KEY", "s")
     auth._failed.clear()
     db.init_db()
@@ -26,7 +25,9 @@ def client(monkeypatch, tmp_path):
 
     monkeypatch.setattr(market_data, "_download_prices", fake_download)
     with TestClient(main.app) as c:
-        c.post("/api/login", json={"password": "pw"})
+        add_user("엄마")
+        add_user("아빠")
+        login(c, "엄마")
         yield c
 
 
@@ -59,3 +60,14 @@ def test_duplicate_and_unknown(client):
     assert r.status_code == 409 and r.json()["detail"] == "이미 관심 종목에 있어요"
     assert client.post("/api/watchlist", json={"code": "999999"}).status_code == 404
     assert client.delete("/api/watchlist/999999").status_code == 404
+
+
+def test_each_person_has_own_list(client):
+    client.post("/api/watchlist", json={"code": "005930"})
+    other = TestClient(main.app)
+    login(other, "아빠")
+    assert other.get("/api/watchlist").json() == {"items": []}
+    assert other.get("/api/stocks/005930").json()["in_watchlist"] is False
+    assert other.delete("/api/watchlist/005930").status_code == 404
+    assert other.post("/api/watchlist", json={"code": "005930"}).status_code == 201
+    assert len(client.get("/api/watchlist").json()["items"]) == 1

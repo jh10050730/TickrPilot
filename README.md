@@ -9,7 +9,7 @@
 cd backend
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python scripts\set_password.py   # 가족 비밀번호 정하기 (.env에 해시로 저장)
+.\.venv\Scripts\python scripts\create_admin.py   # 관리자 계정 만들기 (비밀번호는 DB에 해시로, 비밀키는 .env에)
 
 # 화면
 cd ..\frontend
@@ -40,4 +40,4 @@ cd backend
 
 ## 주의
 
-- `.env`(비밀번호 해시, 비밀키)와 DB 파일은 GitHub에 올리지 않습니다. 이 저장소는 공개입니다.
+- `.env`(비밀키)와 DB 파일(계정·비밀번호 해시)은 GitHub에 올리지 않습니다. 이 저장소는 공개입니다.

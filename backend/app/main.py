@@ -17,7 +17,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="TICKER", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="TickrPilot", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
 # 로그인 API (로그인 없이 쓸 수 있는 유일한 API)
 app.include_router(auth.router)

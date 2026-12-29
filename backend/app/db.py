@@ -1,11 +1,21 @@
 """SQLite 연결과 테이블 만들기."""
 
 import sqlite3
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import config
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    username      TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role          TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),
+    status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+    created_at    TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS stocks (
     code       TEXT PRIMARY KEY,
     name       TEXT NOT NULL,
@@ -33,19 +43,29 @@ CREATE TABLE IF NOT EXISTS fetch_log (
 );
 
 CREATE TABLE IF NOT EXISTS watchlist (
-    code     TEXT PRIMARY KEY,
-    added_at TEXT NOT NULL
+    user_id  INTEGER NOT NULL REFERENCES users(id),
+    code     TEXT NOT NULL,
+    added_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, code)
 );
 
 CREATE TABLE IF NOT EXISTS holdings (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    code       TEXT NOT NULL UNIQUE,
+    user_id    INTEGER NOT NULL REFERENCES users(id),
+    code       TEXT NOT NULL,
     buy_price  INTEGER NOT NULL CHECK (buy_price > 0),
     quantity   INTEGER NOT NULL CHECK (quantity > 0),
     created_at TEXT NOT NULL,
-    updated_at TEXT NOT NULL
+    updated_at TEXT NOT NULL,
+    UNIQUE (user_id, code)
 );
 """
+
+KST = timezone(timedelta(hours=9))
+
+
+def now_text() -> str:
+    return datetime.now(KST).isoformat(timespec="seconds")
 
 
 def connect() -> sqlite3.Connection:
@@ -57,8 +77,17 @@ def connect() -> sqlite3.Connection:
     return conn
 
 
+def _drop_old_shared_tables(conn: sqlite3.Connection) -> None:
+    """TICKER 시절(가족 공용) 표에는 user_id가 없다. 사람별 표로 새로 만든다."""
+    for table in ("watchlist", "holdings"):
+        cols = [r[1] for r in conn.execute(f"PRAGMA table_info({table})")]
+        if cols and "user_id" not in cols:
+            conn.execute(f"DROP TABLE {table}")
+
+
 def init_db() -> None:
     with connect() as conn:
+        _drop_old_shared_tables(conn)
         conn.executescript(SCHEMA)
 
 

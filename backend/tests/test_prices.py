@@ -127,17 +127,17 @@ def test_nan_rows_skipped(conn, fake):
 
 def test_detail_api_many_requests(conn, fake, monkeypatch):
     """요청이 여러 스레드에서 처리돼도 DB 오류가 나지 않아야 한다 (실제로 났던 버그)."""
-    import bcrypt
     from fastapi.testclient import TestClient
 
     from app import auth, main
+    from conftest import add_user, login
 
-    monkeypatch.setattr(config, "APP_PASSWORD_HASH", bcrypt.hashpw(b"pw", bcrypt.gensalt()).decode())
     monkeypatch.setattr(config, "SECRET_KEY", "s")
     auth._failed.clear()
     fake["data"] = frame([("2026-12-28", 1, 1, 1, 179100, 1), ("2026-12-29", 1, 1, 1, 181100, 1)])
     with TestClient(main.app) as client:
-        client.post("/api/login", json={"password": "pw"})
+        add_user("엄마")
+        login(client, "엄마")
         for _ in range(20):
             r = client.get("/api/stocks/005930")
             assert r.status_code == 200, r.text

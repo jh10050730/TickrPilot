@@ -1,13 +1,14 @@
 /* 기준: 본문 18px 이상, 버튼 48px 이상, 휴대폰 우선 */
 :root {
-  --up: #d60000; /* 상승 빨강 ▲ */
-  --down: #0051c7; /* 하락 파랑 ▼ */
-  --flat: #666666;
-  --text: #111111;
-  --muted: #555555;
-  --line: #dddddd;
-  --bg: #ffffff;
-  --accent: #1a4fd8;
+  --up: #e0283c; /* 상승 빨강 ▲ */
+  --down: #1b64da; /* 하락 파랑 ▼ */
+  --flat: #4e5968;
+  --text: #191f28;
+  --muted: #4e5968;
+  --line: #e5e8eb;
+  --bg: #f2f4f6;
+  --card: #ffffff;
+  --accent: #191f28;
   --nav-height: 72px;
 
   font-family:
@@ -278,4 +279,101 @@ button.chip.active {
 .nav-icon {
   font-size: 24px;
   line-height: 1;
+}
+
+/* ---- 카드형 디자인 (Claude Design 시안) ---- */
+.brand {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+h1.brand {
+  font-size: 34px;
+  margin-bottom: 4px;
+}
+
+.card {
+  display: block;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px;
+  margin-top: 16px;
+}
+
+.card h2 {
+  font-size: 21px;
+  margin: 0 0 8px;
+}
+
+.form .label {
+  margin-top: 16px;
+}
+
+.form .label:first-child {
+  margin-top: 0;
+}
+
+button.link-button {
+  width: auto;
+  margin: 12px 0 0;
+  background: none;
+  border: none;
+  color: var(--muted);
+  text-decoration: underline;
+  padding: 10px 4px;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.page-head button.link-button {
+  margin: 0;
+  text-decoration: none;
+}
+
+.link-card {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 700;
+  min-height: 64px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 18px;
+}
+
+.list.card {
+  padding: 4px 20px;
+}
+
+.admin-row {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.row-actions {
+  display: flex;
+  gap: 8px;
+}
+
+button.primary-small {
+  background: var(--text);
+  color: #fff;
+  border: none;
+}
+
+.small-text {
+  font-size: 16px;
 }

@@ -6,6 +6,7 @@ from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from .. import market_data
+from ..auth import current_user
 from ..db import get_db
 
 router = APIRouter(prefix="/api/stocks", tags=["stocks"])
@@ -81,10 +82,13 @@ def latest_quote(conn: sqlite3.Connection, code: str) -> dict:
 
 
 @router.get("/{code}")
-def stock_detail(code: str, conn: sqlite3.Connection = Depends(get_db)):
+def stock_detail(code: str, user: dict = Depends(current_user),
+                 conn: sqlite3.Connection = Depends(get_db)):
     stock = get_stock(conn, code)
     market_data.refresh_prices(conn, code)
-    in_watchlist = conn.execute("SELECT 1 FROM watchlist WHERE code = ?", (code,)).fetchone()
+    in_watchlist = conn.execute(
+        "SELECT 1 FROM watchlist WHERE user_id = ? AND code = ?", (user["id"], code)
+    ).fetchone()
     return {**dict(stock), **latest_quote(conn, code), "in_watchlist": in_watchlist is not None}
 
 
