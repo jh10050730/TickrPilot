@@ -34,13 +34,12 @@ def main() -> None:
     from app import auth, db  # .env를 만든 뒤에 불러온다
 
     db.init_db()
-    username = input("관리자 아이디: ").strip()
-    if not auth.USERNAME_RE.match(username):
-        print("아이디는 2~20글자 한글, 영어, 숫자로 해 주세요.")
-        return
-    pw = getpass.getpass("비밀번호: ")
-    if len(pw) < auth.MIN_PASSWORD:
-        print(f"비밀번호는 {auth.MIN_PASSWORD}글자 이상으로 해 주세요.")
+    name = input("이름 (화면에 보이는 이름, 한글 가능): ").strip()
+    username = input("관리자 아이디 (한글 안 됨): ").strip()
+    pw = getpass.getpass("비밀번호 (한글 안 됨, 6글자 이상): ")
+    problem = auth.check_new_account(username, pw, name)
+    if problem:
+        print(problem)
         return
     if pw != getpass.getpass("한 번 더: "):
         print("두 번 입력한 비밀번호가 달라요.")
@@ -49,9 +48,9 @@ def main() -> None:
     with db.connect() as conn:
         try:
             conn.execute(
-                "INSERT INTO users (username, password_hash, role, status, created_at)"
-                " VALUES (?, ?, 'admin', 'approved', ?)",
-                (username, auth.hash_password(pw), db.now_text()),
+                "INSERT INTO users (username, name, password_hash, role, status, created_at)"
+                " VALUES (?, ?, ?, 'admin', 'approved', ?)",
+                (username, name, auth.hash_password(pw), db.now_text()),
             )
         except sqlite3.IntegrityError:
             print("이미 있는 아이디예요.")

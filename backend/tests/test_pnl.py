@@ -64,9 +64,9 @@ def client(monkeypatch, tmp_path):
 
     monkeypatch.setattr(market_data, "_download_prices", fake_download)
     with TestClient(main.app) as c:
-        add_user("엄마")
-        add_user("아빠")
-        login(c, "엄마")
+        add_user("mom1")
+        add_user("dad1")
+        login(c, "mom1")
         yield c
 
 
@@ -107,7 +107,7 @@ def test_holdings_are_private(client):
     client.post("/api/holdings", json={"code": "005930", "buy_price": 1000, "quantity": 1})
     hid = client.get("/api/holdings").json()["items"][0]["id"]
     other = TestClient(main.app)
-    login(other, "아빠")
+    login(other, "dad1")
     assert other.get("/api/holdings").json() == {"items": []}
     assert other.put(f"/api/holdings/{hid}", json={"buy_price": 1, "quantity": 1}).status_code == 404
     assert other.delete(f"/api/holdings/{hid}").status_code == 404

@@ -25,9 +25,9 @@ def client(monkeypatch, tmp_path):
 
     monkeypatch.setattr(market_data, "_download_prices", fake_download)
     with TestClient(main.app) as c:
-        add_user("엄마")
-        add_user("아빠")
-        login(c, "엄마")
+        add_user("mom1")
+        add_user("dad1")
+        login(c, "mom1")
         yield c
 
 
@@ -65,7 +65,7 @@ def test_duplicate_and_unknown(client):
 def test_each_person_has_own_list(client):
     client.post("/api/watchlist", json={"code": "005930"})
     other = TestClient(main.app)
-    login(other, "아빠")
+    login(other, "dad1")
     assert other.get("/api/watchlist").json() == {"items": []}
     assert other.get("/api/stocks/005930").json()["in_watchlist"] is False
     assert other.delete("/api/watchlist/005930").status_code == 404

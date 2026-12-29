@@ -213,3 +213,56 @@ def stock_list_status(conn: sqlite3.Connection) -> dict:
         "as_of": success.date().isoformat() if success else None,
         "stale": bool(log and log["last_error"]),
     }
+
+
+# ---------------------------------------------------------------- 전체 종목 시세 (순위용)
+
+MARKET_KEY = "__MARKET__"  # fetch_log에서 전체 종목 시세를 가리키는 이름
+
+
+def _download_market() -> tuple[str, list[tuple]]:
+    """한국거래소 전체 종목 하루 시세 (기준 날짜, 행 목록). 코스피·코스닥 주식만 (ETF 제외)."""
+    from FinanceDataReader.krx._http import krx_last_trading_date
+
+    as_of = krx_last_trading_date().date().isoformat()
+    df = fdr.StockListing("KRX")
+    rows = []
+    for r in df.itertuples(index=False):
+        if r.Market not in MARKET_NAMES:
+            continue
+        values = (r.Close, r.Changes, r.ChangesRatio, r.Volume, r.Amount, r.Marcap)
+        if any(v != v for v in values):  # NaN
+            continue
+        rows.append((str(r.Code), int(r.Close), int(r.Changes), float(r.ChangesRatio),
+                     int(r.Volume), int(r.Amount), int(r.Marcap)))
+    if len(rows) < 1000:
+        raise ValueError(f"시세 목록이 너무 짧아요 ({len(rows)}개)")
+    return as_of, rows
+
+
+def refresh_market(conn: sqlite3.Connection) -> None:
+    """전체 시세를 필요할 때만 받는다 (장 중 30분마다, 장 끝난 뒤 한 번). 실패하면 기존 값을 둔다."""
+    with _lock_for(MARKET_KEY):
+        conn.commit()
+        log = conn.execute("SELECT * FROM fetch_log WHERE code = ?", (MARKET_KEY,)).fetchone()
+        now = now_kst()
+        if log and log["last_error"]:
+            attempt = _parse(log["last_attempt_at"])
+            if attempt and now - attempt < RETRY_AFTER_FAIL:
+                return
+        if not needs_price_fetch(_parse(log["last_success_at"]) if log else None, now):
+            return
+        try:
+            as_of, rows = _download_market()
+        except Exception as e:
+            _log_attempt(conn, MARKET_KEY, f"{type(e).__name__}: {e}")
+            conn.commit()
+            return
+        conn.execute("DELETE FROM market_quotes")
+        conn.executemany(
+            """INSERT INTO market_quotes (code, close, change, change_rate, volume, amount, marcap, as_of)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            [(*r, as_of) for r in rows],
+        )
+        _log_attempt(conn, MARKET_KEY, None)
+        conn.commit()

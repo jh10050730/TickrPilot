@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 
 from . import auth, db
-from .routers import auto_orders, holdings, mock, stocks, watchlist
+from .routers import auto_orders, holdings, market, mock, stocks, watchlist
 
 
 @asynccontextmanager
@@ -24,6 +24,7 @@ app.include_router(auth.router)
 
 # 데이터 API: 모두 로그인 필요
 app.include_router(stocks.router, dependencies=[Depends(auth.require_login)])
+app.include_router(market.router, dependencies=[Depends(auth.require_login)])
 app.include_router(watchlist.router, dependencies=[Depends(auth.require_login)])
 app.include_router(holdings.router, dependencies=[Depends(auth.require_login)])
 app.include_router(mock.router, dependencies=[Depends(auth.require_login)])

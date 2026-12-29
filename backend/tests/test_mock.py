@@ -26,9 +26,9 @@ def client(monkeypatch, tmp_path):
 
     monkeypatch.setattr(market_data, "_download_prices", fake_download)
     with TestClient(main.app) as c:
-        add_user("엄마")
-        add_user("아빠")
-        login(c, "엄마")
+        add_user("mom1")
+        add_user("dad1")
+        login(c, "mom1")
         yield c
 
 
@@ -97,6 +97,6 @@ def test_bad_orders(client):
 def test_accounts_are_private(client):
     buy(client, "005930", 1)
     other = TestClient(main.app)
-    login(other, "아빠")
+    login(other, "dad1")
     assert other.get("/api/mock/account").json()["cash"] == 10_000_000
     assert other.get("/api/mock/trades").json()["items"] == []

@@ -17,8 +17,11 @@ router = APIRouter(prefix="/api", tags=["auth"])
 # 틀린 횟수 기록 (서버를 다시 켜면 초기화된다): ip -> (틀린 횟수, 잠금 끝나는 시각)
 _failed: dict[str, tuple[int, float]] = {}
 
-USERNAME_RE = re.compile(r"^[0-9A-Za-z가-힣_]{2,20}$")
+# 아이디·비밀번호에는 한글을 넣을 수 없다 (영어·숫자·기호는 가능). 이름은 한글 가능.
+HANGUL_RE = re.compile(r"[\u1100-\u11ff\u3130-\u318f\ua960-\ua97f\uac00-\ud7af\ud7b0-\ud7ff]")
+USERNAME_RE = re.compile(r"^[!-~]{4,20}$")  # 띄어쓰기 없는 영어·숫자·기호 4~20글자
 MIN_PASSWORD = 6
+MAX_NAME = 20
 # 없는 아이디로 로그인할 때도 같은 시간이 걸리게 하려고 쓰는 가짜 해시
 _DUMMY_HASH = bcrypt.hashpw(b"dummy-password", bcrypt.gensalt()).decode()
 
@@ -49,7 +52,7 @@ def current_user(request: Request, conn: sqlite3.Connection = Depends(get_db)) -
     row = None
     if user_id is not None:
         row = conn.execute(
-            "SELECT id, username, role, status FROM users WHERE id = ?", (user_id,)
+            "SELECT id, username, name, role, status FROM users WHERE id = ?", (user_id,)
         ).fetchone()
     if row is None or row["status"] != "approved":
         raise HTTPException(401, "로그인이 필요해요")
@@ -71,18 +74,36 @@ class Credentials(BaseModel):
     password: str
 
 
-@router.post("/signup", status_code=201)
-def signup(body: Credentials, conn: sqlite3.Connection = Depends(get_db)):
-    username = body.username.strip()
+class SignupBody(Credentials):
+    name: str
+
+
+def check_new_account(username: str, password: str, name: str) -> str | None:
+    """가입 규칙에 맞지 않으면 이유를, 맞으면 None."""
+    if not name or len(name) > MAX_NAME:
+        return f"이름은 1~{MAX_NAME}글자로 넣어 주세요"
+    if HANGUL_RE.search(username):
+        return "아이디에는 한글을 넣을 수 없어요"
     if not USERNAME_RE.match(username):
-        raise HTTPException(400, "아이디는 2~20글자 한글, 영어, 숫자로 해 주세요")
-    if len(body.password) < MIN_PASSWORD:
-        raise HTTPException(400, f"비밀번호는 {MIN_PASSWORD}글자 이상으로 해 주세요")
+        return "아이디는 띄어쓰기 없이 4~20글자로 해 주세요"
+    if HANGUL_RE.search(password):
+        return "비밀번호에는 한글을 넣을 수 없어요"
+    if len(password) < MIN_PASSWORD:
+        return f"비밀번호는 {MIN_PASSWORD}글자 이상으로 해 주세요"
+    return None
+
+
+@router.post("/signup", status_code=201)
+def signup(body: SignupBody, conn: sqlite3.Connection = Depends(get_db)):
+    username, name = body.username.strip(), body.name.strip()
+    problem = check_new_account(username, body.password, name)
+    if problem:
+        raise HTTPException(400, problem)
     try:
         conn.execute(
-            "INSERT INTO users (username, password_hash, role, status, created_at)"
-            " VALUES (?, ?, 'user', 'pending', ?)",
-            (username, hash_password(body.password), now_text()),
+            "INSERT INTO users (username, name, password_hash, role, status, created_at)"
+            " VALUES (?, ?, ?, 'user', 'pending', ?)",
+            (username, name, hash_password(body.password), now_text()),
         )
     except sqlite3.IntegrityError:
         raise HTTPException(409, "이미 있는 아이디예요")
@@ -140,7 +161,8 @@ def logout(response: Response):
 
 @router.get("/me")
 def me(user: dict = Depends(current_user)):
-    return {"id": user["id"], "username": user["username"], "role": user["role"]}
+    return {"id": user["id"], "username": user["username"], "name": user["name"] or user["username"],
+            "role": user["role"]}
 
 
 # ---- 관리자: 가입 신청 승인 ----
@@ -148,7 +170,7 @@ def me(user: dict = Depends(current_user)):
 @router.get("/admin/users")
 def list_users(_: dict = Depends(require_admin), conn: sqlite3.Connection = Depends(get_db)):
     rows = conn.execute(
-        """SELECT id, username, role, status, created_at FROM users
+        """SELECT id, username, name, role, status, created_at FROM users
            ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END, id"""
     ).fetchall()
     return {"items": [dict(r) for r in rows]}

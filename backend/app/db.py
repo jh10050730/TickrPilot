@@ -10,10 +10,23 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     username      TEXT NOT NULL UNIQUE,
+    name          TEXT NOT NULL DEFAULT '',
     password_hash TEXT NOT NULL,
     role          TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('admin', 'user')),
     status        TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
     created_at    TEXT NOT NULL
+);
+
+-- 전체 종목 하루 시세 (홈·검색 순위용, 한국거래소 공식 값)
+CREATE TABLE IF NOT EXISTS market_quotes (
+    code        TEXT PRIMARY KEY,
+    close       INTEGER NOT NULL,
+    change      INTEGER NOT NULL,
+    change_rate REAL NOT NULL,
+    volume      INTEGER NOT NULL,
+    amount      INTEGER NOT NULL,
+    marcap      INTEGER NOT NULL,
+    as_of       TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS stocks (
@@ -125,10 +138,17 @@ def _drop_old_shared_tables(conn: sqlite3.Connection) -> None:
             conn.execute(f"DROP TABLE {table}")
 
 
+def _add_missing_columns(conn: sqlite3.Connection) -> None:
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(users)")]
+    if cols and "name" not in cols:
+        conn.execute("ALTER TABLE users ADD COLUMN name TEXT NOT NULL DEFAULT ''")
+
+
 def init_db() -> None:
     with connect() as conn:
         _drop_old_shared_tables(conn)
         conn.executescript(SCHEMA)
+        _add_missing_columns(conn)
 
 
 def get_db():

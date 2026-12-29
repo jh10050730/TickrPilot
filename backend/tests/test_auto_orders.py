@@ -75,8 +75,8 @@ def client(monkeypatch, tmp_path):
     for module in (db, auto_orders, mock):
         monkeypatch.setattr(module, "now_text", fake_now_text)
     with TestClient(main.app) as c:
-        add_user("엄마")
-        login(c, "엄마")
+        add_user("mom1")
+        login(c, "mom1")
         c.clock = clock
         yield c
 

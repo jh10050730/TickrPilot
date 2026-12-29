@@ -145,8 +145,8 @@ def test_detail_api_many_requests(conn, fake, monkeypatch):
     auth._failed.clear()
     fake["data"] = frame([("2026-12-28", 1, 1, 1, 179100, 1), ("2026-12-29", 1, 1, 1, 181100, 1)])
     with TestClient(main.app) as client:
-        add_user("엄마")
-        login(client, "엄마")
+        add_user("mom1")
+        login(client, "mom1")
         for _ in range(20):
             r = client.get("/api/stocks/005930")
             assert r.status_code == 200, r.text
