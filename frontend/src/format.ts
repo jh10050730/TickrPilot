@@ -13,3 +13,15 @@ export function formatDate(iso: string | null): string {
   const short = `${Number(m)}/${Number(d)}`
   return Number(y) === new Date().getFullYear() ? short : `${y}/${short}`
 }
+
+export function won(n: number): string {
+  return `${n.toLocaleString('ko-KR')}원`
+}
+
+/** 오르면 up, 내리면 down, 같으면 flat */
+export function direction(n: number | null): 'up' | 'down' | 'flat' {
+  if (n === null || n === 0) return 'flat'
+  return n > 0 ? 'up' : 'down'
+}
+
+export const ARROW = { up: '▲', down: '▼', flat: '–' } as const

@@ -1,11 +1,147 @@
+import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { api, ApiError } from '../api'
+import PriceChange from '../components/PriceChange'
+import PriceChart, { type Candle } from '../components/PriceChart'
+import { formatDate, marketLabel, won } from '../format'
 
-export default function StockDetail() {
-  const { code } = useParams()
+type Status = { as_of: string | null; stale: boolean; provisional: boolean }
+type Detail = Status & {
+  code: string
+  name: string
+  market: string
+  price: number | null
+  change: number | null
+  change_rate: number | null
+}
+type Prices = Status & { candles: Candle[] }
+type Period = '1m' | '3m' | '1y'
+
+const PERIODS: { key: Period; label: string }[] = [
+  { key: '1m', label: '1개월' },
+  { key: '3m', label: '3개월' },
+  { key: '1y', label: '1년' },
+]
+
+function StatusNotice({ status }: { status: Status }) {
+  return (
+    <>
+      {status.stale && (
+        <p className="notice" role="status">
+          업데이트 실패 — {formatDate(status.as_of)} 기준 마지막 저장값이에요
+        </p>
+      )}
+      {status.provisional && (
+        <p className="muted">장이 아직 끝나지 않아 오늘 가격은 바뀔 수 있어요</p>
+      )}
+    </>
+  )
+}
+
+/** 처음 보는 종목은 1년치를 받느라 오래 걸리므로, 3초가 지나면 이유를 알려준다 */
+function Loading() {
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 3000)
+    return () => clearTimeout(timer)
+  }, [])
   return (
     <section>
-      <h1>종목 {code}</h1>
-      <p className="muted">종목 상세(그래프)는 4단계에서 만들어요.</p>
+      <p className="muted" role="status">
+        불러오는 중이에요…
+      </p>
+      {slow && (
+        <p className="notice">
+          처음 보는 종목은 한국거래소에서 1년치 가격을 받느라 30초쯤 걸릴 수 있어요. 다음부터는
+          빨라요.
+        </p>
+      )}
+    </section>
+  )
+}
+
+export default function StockDetail() {
+  const { code = '' } = useParams()
+  const [detail, setDetail] = useState<Detail | null>(null)
+  const [prices, setPrices] = useState<Prices | null>(null)
+  const [period, setPeriod] = useState<Period>('3m')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    api<Detail>(`/stocks/${encodeURIComponent(code)}`)
+      .then((d) => !cancelled && setDetail(d))
+      .catch((e) => !cancelled && setError(e instanceof ApiError ? e.message : '문제가 생겼어요'))
+    return () => {
+      cancelled = true
+    }
+  }, [code])
+
+  useEffect(() => {
+    let cancelled = false
+    api<Prices>(`/stocks/${encodeURIComponent(code)}/prices?period=${period}`)
+      .then((p) => !cancelled && setPrices(p))
+      .catch(() => {}) // 오류는 위 상세 정보에서 이미 보여준다
+    return () => {
+      cancelled = true
+    }
+  }, [code, period])
+
+  if (error) {
+    return (
+      <section>
+        <p className="error" role="alert">
+          {error}
+        </p>
+      </section>
+    )
+  }
+  if (!detail) return <Loading />
+
+  return (
+    <section>
+      <h1 className="stock-title">{detail.name}</h1>
+      <p className="row-sub">
+        {detail.code} · {marketLabel(detail.market)}
+      </p>
+
+      {detail.price === null ? (
+        <p className="notice">아직 가격 정보를 받지 못했어요. 잠시 뒤 다시 열어 주세요</p>
+      ) : (
+        <div className="quote">
+          <p className="big-price">{won(detail.price)}</p>
+          <p>
+            <PriceChange change={detail.change} rate={detail.change_rate} />
+          </p>
+          <p className="muted">{formatDate(detail.as_of)} 기준</p>
+        </div>
+      )}
+      <StatusNotice status={detail} />
+
+      <div className="period" role="group" aria-label="기간 선택">
+        {PERIODS.map((p) => (
+          <button
+            key={p.key}
+            type="button"
+            className={period === p.key ? 'chip active' : 'chip'}
+            aria-pressed={period === p.key}
+            onClick={() => setPeriod(p.key)}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      {prices && prices.candles.length > 0 ? (
+        <>
+          <PriceChart candles={prices.candles} />
+          <p className="chart-caption">
+            위: 하루 가격 (빨강 오른 날, 파랑 내린 날) · 아래: 거래된 주식 수
+          </p>
+        </>
+      ) : (
+        prices && <p className="muted">그래프로 보여줄 가격이 없어요</p>
+      )}
     </section>
   )
 }

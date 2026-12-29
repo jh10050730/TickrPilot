@@ -50,7 +50,9 @@ CREATE TABLE IF NOT EXISTS holdings (
 
 def connect() -> sqlite3.Connection:
     Path(config.DB_PATH).parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(config.DB_PATH)
+    # FastAPI는 한 요청 안에서도 다른 스레드로 옮겨 실행할 수 있다.
+    # 연결은 요청마다 따로 만들고 동시에 공유하지 않으므로 스레드 검사를 끈다.
+    conn = sqlite3.connect(config.DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
