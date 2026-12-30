@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import AutoOrders from '../components/AutoOrders'
+import StockRow, { StockAvatar } from '../components/StockRow'
 import { ARROW, direction, formatDate, won } from '../format'
 
 type Position = {
@@ -25,7 +26,7 @@ type Account = {
   missing: number
   positions: Position[]
 }
-type Trade = { id: number; name: string; side: 'buy' | 'sell'; price: number; quantity: number; traded_at: string; reason: string }
+type Trade = { id: number; code: string; name: string; side: 'buy' | 'sell'; price: number; quantity: number; traded_at: string; reason: string }
 type Quote = { code: string; name: string; price: number | null; as_of: string | null; provisional: boolean }
 
 function Pnl({ pnl, rate }: { pnl: number | null; rate: number | null }) {
@@ -76,13 +77,18 @@ function OrderForm({ code, onDone }: { code: string; onDone: () => void }) {
     }
   }
 
-  if (!quote) return <div className="card">{error ? <p className="error">{error}</p> : '불러오는 중이에요…'}</div>
+  if (!quote) return <div className="panel">{error ? <p className="error">{error}</p> : <p className="muted pad">불러오는 중이에요…</p>}</div>
   const amount = quote.price !== null ? quote.price * (Number(qty) || 0) : null
 
   return (
-    <form className="card form" onSubmit={(e) => send('buy', e)}>
-      <h2>{quote.name} 연습 주문</h2>
-      <p className="muted small-text">
+    <form className="panel form order-panel" onSubmit={(e) => send('buy', e)}>
+      <div className="detail-head">
+        <StockAvatar code={code} name={quote.name} />
+        <div className="detail-title">
+          <h2>{quote.name} 연습 주문</h2>
+        </div>
+      </div>
+      <p className="muted">
         {quote.price === null
           ? '가격을 아직 못 받았어요'
           : `${won(quote.price)} · ${formatDate(quote.as_of)} 기준${quote.provisional ? ' (장중이라 바뀔 수 있어요)' : ''}`}
@@ -128,89 +134,117 @@ export default function Mock() {
 
   useEffect(load, [load])
 
-  return (
-    <section>
-      <header className="page-head">
-        <h1>모의 투자</h1>
+  const summary = account && (
+    <div className="panel">
+      <div className="panel-head">
+        <h2>연습 자산 전체</h2>
         <span className="tag">실제 돈 아님</span>
-      </header>
+      </div>
+      <div className="total">
+        <div className="total-value">{won(account.total)}</div>
+        <div className="total-pnl">
+          <Pnl pnl={account.pnl} rate={account.pnl_rate} />
+        </div>
+      </div>
+      <div className="stat-grid">
+        <div className="stat">
+          <span className="muted">쓸 수 있는 돈</span>
+          <b>{won(account.cash)}</b>
+        </div>
+        <div className="stat">
+          <span className="muted">주식 값</span>
+          <b>{won(account.stock_value)}</b>
+        </div>
+      </div>
+      <p className="muted pad-top">처음 {won(account.start_cash)}으로 시작 · 세금·수수료 없음</p>
+    </div>
+  )
+
+  const positions = account && (
+    <div className="panel">
+      <div className="panel-head">
+        <h2>연습으로 가진 주식</h2>
+        <Link to="/search" className="text-action">
+          + 종목 찾기
+        </Link>
+      </div>
+      {account.positions.length === 0 ? (
+        <p className="muted pad">아직 없어요. 종목 화면에서 연습으로 사 보세요.</p>
+      ) : (
+        <ul className="rows">
+          {account.positions.map((p) => (
+            <li key={p.code}>
+              <StockRow
+                code={p.code}
+                name={p.name}
+                to={`/mock?code=${encodeURIComponent(p.code)}`}
+                sub={`${p.quantity.toLocaleString('ko-KR')}주 · 평균 ${won(p.avg_price)}`}
+                right={
+                  <span className="stock-row-right">
+                    <span className="stock-price">{p.value === null ? '–' : won(p.value)}</span>
+                    <span className="stock-rate">
+                      <Pnl pnl={p.pnl} rate={p.pnl_rate} />
+                    </span>
+                  </span>
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+
+  const history = trades.length > 0 && (
+    <div className="panel">
+      <div className="panel-head">
+        <h2>최근 거래</h2>
+      </div>
+      <ul className="rows">
+        {trades.map((t) => (
+          <li key={t.id} className="stock-row static">
+            <StockAvatar code={t.code} name={t.name} />
+            <span className="stock-row-main">
+              <span className="stock-name">{t.name}</span>
+              <span className="stock-sub">
+                {formatDate(t.traded_at.slice(0, 10))} · {t.quantity.toLocaleString('ko-KR')}주 · {won(t.price)}
+              </span>
+            </span>
+            <span className={t.side === 'buy' ? 'trade-badge up' : 'trade-badge down'}>
+              {t.side === 'buy'
+                ? '샀어요'
+                : t.reason === 'auto_target'
+                  ? '목표가로 팔았어요'
+                  : t.reason === 'auto_stop'
+                    ? '손절가로 팔았어요'
+                    : '팔았어요'}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+
+  return (
+    <section className="home">
+      <h1 className="greeting">모의 투자</h1>
       {error && (
-        <p className="error" role="alert">
+        <p className="error page-error" role="alert">
           {error}
         </p>
       )}
-
-      {code && <OrderForm code={code} onDone={load} />}
-
+      {!account && !error && <p className="muted pad page-error">불러오는 중이에요…</p>}
       {account && (
-        <div className="card dark">
-          <div className="dim">연습 자산 전체</div>
-          <div className="big-price">{won(account.total)}</div>
-          <Pnl pnl={account.pnl} rate={account.pnl_rate} />
-          <div className="two-cells">
-            <div>
-              <div className="dim small-text">쓸 수 있는 돈</div>
-              <div className="row-main">{won(account.cash)}</div>
-            </div>
-            <div>
-              <div className="dim small-text">주식 값</div>
-              <div className="row-main">{won(account.stock_value)}</div>
-            </div>
+        <div className="home-grid mock-grid">
+          <div className="home-col">
+            {summary}
+            {positions}
+            {history}
           </div>
-          <p className="dim small-text">처음 {won(account.start_cash)}으로 시작 · 세금·수수료 없음</p>
-        </div>
-      )}
-
-      {account && (
-        <div className="card list-card">
-          <div className="card-head">
-            <h2>연습으로 가진 주식</h2>
-            <Link to="/search" className="text-action">
-              + 종목 찾기
-            </Link>
+          <div className="home-col">
+            {code && <OrderForm key={code} code={code} onDone={load} />}
+            <AutoOrders positions={account.positions} onChange={load} />
           </div>
-          {account.positions.length === 0 && <p className="muted">아직 없어요. 종목 화면에서 연습으로 사 보세요.</p>}
-          <ul className="list">
-            {account.positions.map((p) => (
-              <li key={p.code}>
-                <Link to={`/mock?code=${encodeURIComponent(p.code)}`} className="list-row holding-row">
-                  <div>
-                    <div className="row-main">{p.name}</div>
-                    <div className="muted small-text">
-                      {p.quantity.toLocaleString('ko-KR')}주 · 평균 {won(p.avg_price)}
-                    </div>
-                  </div>
-                  <div className="right">
-                    <div className="row-main">{p.value === null ? '–' : won(p.value)}</div>
-                    <Pnl pnl={p.pnl} rate={p.pnl_rate} />
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {account && <AutoOrders positions={account.positions} onChange={load} />}
-
-      {trades.length > 0 && (
-        <div className="card list-card">
-          <h2>최근 거래</h2>
-          <ul className="list">
-            {trades.map((t) => (
-              <li key={t.id} className="list-row holding-row">
-                <div>
-                  <div className="row-main">{t.name}</div>
-                  <div className="muted small-text">
-                    {formatDate(t.traded_at.slice(0, 10))} · {t.quantity.toLocaleString('ko-KR')}주 · {won(t.price)}
-                  </div>
-                </div>
-                <span className={t.side === 'buy' ? 'change up' : 'change down'}>
-                  {t.side === 'buy' ? '샀어요' : t.reason === 'auto_target' ? '목표가로 팔았어요' : t.reason === 'auto_stop' ? '손절가로 팔았어요' : '팔았어요'}
-                </span>
-              </li>
-            ))}
-          </ul>
         </div>
       )}
     </section>

@@ -30,11 +30,11 @@ export default function Admin({ myId }: { myId: number }) {
   }
 
   return (
-    <section>
+    <section className="narrow-page">
       <Link to="/" className="back-link">
         ‹ 홈
       </Link>
-      <h1>가입 승인</h1>
+      <h1 className="greeting">가입 승인</h1>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -42,17 +42,22 @@ export default function Admin({ myId }: { myId: number }) {
       )}
       {users === null && !error && <p className="muted">불러오는 중이에요…</p>}
       {users && (
-        <ul className="list panel">
+        <ul className="rows panel">
           {users.map((u) => (
-            <li key={u.id} className="list-row admin-row">
-              <div>
-                <div className="row-main">
-                  {u.name || u.username} <span className="muted">({u.username})</span>
-                </div>
-                <div className="muted small-text">
+            <li key={u.id} className="stock-row static admin-item">
+              <span className="avatar user-avatar" aria-hidden="true">
+                {(u.name || u.username).slice(0, 1).toUpperCase()}
+              </span>
+              <span className="stock-row-main">
+                <span className="stock-name">
+                  {u.name || u.username}
+                  {u.name && u.name !== u.username && <span className="muted"> ({u.username})</span>}
+                </span>
+                <span className="stock-sub">
+                  <span className={`status-dot ${u.role === 'admin' ? 'admin' : u.status}`} />
                   {u.role === 'admin' ? '관리자' : STATUS_LABEL[u.status]} · {u.created_at.slice(0, 10)} 신청
-                </div>
-              </div>
+                </span>
+              </span>
               {u.id !== myId && (
                 <div className="row-actions">
                   {u.status !== 'approved' && (

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, ApiError } from '../api'
 import { marketLabel } from '../format'
+import { StockAvatar } from '../components/StockRow'
 
 type Stock = { code: string; name: string; market: string }
 type Holding = Stock & { id: number; buy_price: number; quantity: number }
@@ -87,25 +88,26 @@ export default function HoldingForm() {
   const showResults = isNew && !stock && query.trim() !== ''
 
   return (
-    <section>
+    <section className="narrow-page">
       <Link to="/" className="back-link">
         ‹ 홈
       </Link>
-      <h1>{isNew ? '내 종목 더하기' : '내 종목 고치기'}</h1>
-      <p className="muted small-text">증권 계좌번호나 비밀번호는 넣지 않아요. 산 가격과 수량만 적어요.</p>
+      <h1 className="greeting">{isNew ? '내 종목 더하기' : '내 종목 고치기'}</h1>
 
-      <form onSubmit={save} className="card form">
+      <form onSubmit={save} className="panel form">
+        <p className="muted pad-top">증권 계좌번호나 비밀번호는 넣지 않아요. 산 가격과 수량만 적어요.</p>
         <span className="label">종목</span>
         {stock ? (
           <div className="picked">
-            <div>
-              <div className="row-main">{stock.name}</div>
-              <div className="muted small-text">
+            <StockAvatar code={stock.code} name={stock.name} />
+            <div className="stock-row-main">
+              <span className="stock-name">{stock.name}</span>
+              <span className="stock-sub">
                 {marketLabel(stock.market)} · {stock.code}
-              </div>
+              </span>
             </div>
             {isNew && (
-              <button type="button" className="small" onClick={() => setStock(null)}>
+              <button type="button" className="ghost" onClick={() => setStock(null)}>
                 바꾸기
               </button>
             )}
@@ -119,13 +121,16 @@ export default function HoldingForm() {
               onChange={(e) => setQuery(e.target.value)}
             />
             {showResults && (
-              <ul className="list">
+              <ul className="rows">
                 {results.map((s) => (
                   <li key={s.code}>
                     <button type="button" className="pick-row" onClick={() => setStock(s)}>
-                      <span className="row-main">{s.name}</span>
-                      <span className="muted small-text">
-                        {marketLabel(s.market)} · {s.code}
+                      <StockAvatar code={s.code} name={s.name} />
+                      <span className="stock-row-main">
+                        <span className="stock-name">{s.name}</span>
+                        <span className="stock-sub">
+                          {marketLabel(s.market)} · {s.code}
+                        </span>
                       </span>
                     </button>
                   </li>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError } from '../api'
 import { formatDate, won } from '../format'
+import { StockAvatar } from './StockRow'
 
 type AutoOrder = {
   id: number
@@ -78,26 +79,28 @@ export default function AutoOrders({ positions, onChange }: { positions: Positio
   }
 
   return (
-    <div className="card list-card">
-      <h2>자동 주문</h2>
-      <p className="muted small-text">
+    <div className="panel">
+      <div className="panel-head">
+        <h2>자동 주문</h2>
+      </div>
+      <p className="muted pad-top">
         장이 끝난 뒤 확정된 가격을 보고 처리해요. 하루에 목표가와 손절가에 둘 다 닿으면 손절가로 팔아요.
       </p>
-      <ul className="list">
+      <ul className="rows">
         {orders.map((o) => (
-          <li key={o.id} className="list-row auto-row">
-            <div className="card-head">
-              <span className="row-main">
+          <li key={o.id} className="stock-row static auto-item">
+            <StockAvatar code={o.code} name={o.name} />
+            <span className="stock-row-main">
+              <span className="stock-name">
                 {o.name} {o.quantity.toLocaleString('ko-KR')}주
               </span>
+              <span className="stock-sub">
+                목표 <b className="up">{won(o.target_price)}</b> · 손절 <b className="down">{won(o.stop_price)}</b>
+              </span>
               <span className={o.status === 'active' ? 'tag active-tag' : 'tag'}>{statusText(o)}</span>
-            </div>
-            <div className="small-text">
-              <span className="muted">목표가</span> <b className="up">{won(o.target_price)}</b> ·{' '}
-              <span className="muted">손절가</span> <b className="down">{won(o.stop_price)}</b>
-            </div>
+            </span>
             {o.status === 'active' && (
-              <button type="button" className="small" onClick={() => cancel(o)}>
+              <button type="button" className="ghost" onClick={() => cancel(o)}>
                 멈추기
               </button>
             )}
