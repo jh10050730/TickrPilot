@@ -6,12 +6,13 @@
   --up: #e0283c;
   --down: #1b64da;
   --flat: #4e5968;
-  --text: #191f28;
-  --sub: #4e5968;
-  --line: #e5e8eb;
-  --bg: #f2f4f6;
+  --text: #111111;
+  --sub: #55555c;
+  --line: #ebebee;
+  --bg: #f6f6f8;
   --panel: #ffffff;
-  --accent: #191f28;
+  --accent: #111111;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --nav-h: 72px;
 
   font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
@@ -33,7 +34,7 @@ body {
 
 h1 {
   font-size: 26px;
-  font-weight: 800;
+  font-weight: 700;
   margin: 8px 0 16px;
   letter-spacing: -0.6px;
 }
@@ -95,16 +96,18 @@ select {
   font: inherit;
   font-size: 20px;
   padding: 8px 16px;
-  border: 1.5px solid #c4c9d0;
+  border: 1px solid #d9d9de;
   border-radius: 14px;
   background: #fff;
   color: var(--text);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
 input:focus,
 select:focus {
-  outline: 3px solid #b9d0f5;
-  border-color: var(--down);
+  outline: none;
+  border-color: var(--text);
+  box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.08);
 }
 
 button {
@@ -117,6 +120,17 @@ button {
   cursor: pointer;
   width: 100%;
   margin-top: 16px;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), transform 0.15s var(--ease), opacity 0.2s;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(17, 17, 17, 0.35);
+  outline-offset: 2px;
 }
 
 button:disabled {
@@ -129,7 +143,11 @@ button.primary {
   color: #fff;
   border: none;
   min-height: 56px;
-  font-size: 20px;
+  font-size: 19px;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #2b2b2f;
 }
 
 button.secondary {
@@ -266,15 +284,16 @@ button.link-button {
   justify-content: center;
   gap: 2px;
   text-decoration: none;
-  color: var(--sub);
+  color: #8a8a91;
   font-size: 18px;
   font-weight: 600;
   min-height: 48px;
+  transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
 }
 
 .nav-item.active {
   color: var(--text);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* 구역(패널): 휴대폰에서는 흰 바탕 + 아래 회색 띠 */
@@ -320,7 +339,7 @@ button.link-button {
 
 .brand {
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.8px;
 }
 
@@ -328,7 +347,7 @@ button.link-button {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  color: var(--down);
+  color: var(--text);
   font-weight: 700;
   text-decoration: none;
 }
@@ -364,16 +383,29 @@ button.link-button {
   border-radius: 12px;
 }
 
+.stock-row {
+  transition: background-color 0.2s var(--ease);
+}
+
 .stock-row:hover {
-  background: #f9fafb;
+  background: var(--bg);
+}
+
+.stock-price,
+.stock-rate,
+.total-value,
+.big-price,
+.mock-total {
+  font-variant-numeric: tabular-nums;
 }
 
 .rank {
   width: 26px;
   flex-shrink: 0;
   text-align: center;
-  font-weight: 800;
-  color: var(--down);
+  font-weight: 600;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
 }
 
 .avatar {
@@ -382,7 +414,7 @@ button.link-button {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .stock-row-main {
@@ -492,7 +524,7 @@ button.tab.active {
 
 .total-value {
   font-size: 32px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.8px;
 }
 
@@ -516,7 +548,7 @@ button.tab.active {
 
 .mock-total {
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* ---- 검색 ---- */
@@ -542,7 +574,7 @@ button.tab.active {
 }
 
 .search-box:focus-within {
-  outline: 3px solid #b9d0f5;
+  box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.06);
 }
 
 /* ---- 종목 상세 ---- */
@@ -596,7 +628,7 @@ button.watch-toggle span {
 
 .big-price {
   font-size: 36px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -1px;
   margin-top: 16px !important;
 }
@@ -655,7 +687,7 @@ button.watch-toggle span {
 
 .chance-number {
   font-size: 26px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .range {
@@ -843,7 +875,7 @@ button.sell {
   .nav-brand {
     display: block;
     font-size: 26px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.8px;
     padding: 0 14px 24px;
   }
@@ -863,7 +895,8 @@ button.sell {
   }
 
   .nav-item.active {
-    background: var(--bg);
+    background: var(--text);
+    color: #fff;
   }
 
   .nav-user {
@@ -917,7 +950,8 @@ button.sell {
   }
 
   .top-search:focus-within {
-    outline: 3px solid #b9d0f5;
+    border-color: var(--text);
+    box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.06);
   }
 
   .suggest {
@@ -985,7 +1019,7 @@ button.sell {
 
   .panel,
   .panel:last-child {
-    border: none;
+    border: 1px solid var(--line);
     border-radius: 24px;
     padding: 24px 28px;
     margin-bottom: 20px;
@@ -1031,5 +1065,343 @@ button.sell {
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: 28px;
+  }
+}
+
+/* ---- 로그인 · 회원가입 ---- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fade-in {
+  animation: fade-up 0.45s var(--ease) both;
+}
+
+.auth {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.auth-hero {
+  position: relative;
+  overflow: hidden;
+  background: #0b0b0c;
+  color: #fff;
+  padding: 28px 24px 36px;
+}
+
+.auth-brand {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.auth-headline {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -1px;
+  margin: 28px 0 0;
+}
+
+.auth-points {
+  display: none;
+  list-style: none;
+  padding: 0;
+  margin: 40px 0 0;
+}
+
+.auth-points li {
+  display: flex;
+  gap: 16px;
+  font-size: 18px;
+  color: #b4b4ba;
+  padding: 14px 0;
+  border-top: 1px solid #222226;
+}
+
+.auth-points span {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.auth-art {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 60%;
+  color: #3a3a40;
+  pointer-events: none;
+}
+
+.auth-panel {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 28px 20px 48px;
+}
+
+.auth-box {
+  width: 100%;
+  max-width: 400px;
+}
+
+.auth-heading h1 {
+  margin: 32px 0 8px;
+  font-size: 28px;
+  letter-spacing: -0.8px;
+}
+
+.auth-heading p {
+  margin: 0;
+}
+
+/* 로그인 / 회원가입 전환: 흰 칸이 미끄러지듯 옮겨 간다 */
+.segment {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  background: var(--bg);
+  border-radius: 14px;
+}
+
+.segment-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: transform 0.4s var(--ease);
+}
+
+.segment.right .segment-thumb {
+  transform: translateX(100%);
+}
+
+.segment button {
+  position: relative;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: #8a8a91;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.segment button[aria-selected='true'] {
+  color: var(--text);
+}
+
+.segment button:active:not(:disabled) {
+  transform: none;
+}
+
+/* 회원가입에만 있는 칸: 높이가 부드럽게 열리고 닫힌다 */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.45s var(--ease), opacity 0.3s var(--ease);
+}
+
+.reveal.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.reveal-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.auth-form {
+  margin-top: 8px;
+}
+
+.field .label {
+  margin: 22px 0 8px;
+  font-weight: 600;
+}
+
+.hint {
+  margin: 8px 0 0;
+  color: var(--sub);
+  font-size: 18px;
+}
+
+.pw-wrap {
+  position: relative;
+}
+
+.pw-wrap input {
+  padding-right: 96px;
+}
+
+button.pw-toggle {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: auto;
+  min-width: 76px;
+  margin: 0;
+  min-height: 48px;
+  background: transparent;
+  border: none;
+  color: var(--sub);
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+button.pw-toggle:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.auth-form button.primary {
+  margin-top: 28px;
+}
+
+.auth-foot {
+  text-align: center;
+  margin-top: 20px;
+}
+
+button.inline-link {
+  width: auto;
+  margin: 0;
+  padding: 10px 6px;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.steps {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 12px 0 4px;
+}
+
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--sub);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.steps li.now {
+  background: var(--text);
+  color: #fff;
+}
+
+.steps li.done {
+  color: var(--text);
+}
+
+.step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.auth-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--text);
+  color: #fff;
+  font-size: 30px;
+  margin-top: 24px;
+}
+
+@media (min-width: 1024px) {
+  .auth {
+    flex-direction: row;
+  }
+
+  .auth-hero {
+    flex: 0 0 46%;
+    display: flex;
+    flex-direction: column;
+    padding: 56px 72px;
+  }
+
+  .auth-brand {
+    font-size: 22px;
+  }
+
+  .auth-copy {
+    margin-top: auto;
+    margin-bottom: auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .auth-headline {
+    font-size: 52px;
+    letter-spacing: -2px;
+    margin: 0;
+  }
+
+  .auth-points {
+    display: block;
+    max-width: 420px;
+  }
+
+  .auth-art {
+    height: 40%;
+  }
+
+  .auth-panel {
+    align-items: flex-start;
+    padding: 14vh 48px 48px;
+  }
+
+  .auth-heading h1 {
+    font-size: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

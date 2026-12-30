@@ -2,8 +2,9 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { direction, rateText, won } from '../format'
 
-const AVATAR_COLORS = ['#e8f0fe', '#fde8ec', '#e6f6ee', '#fff3dc', '#efe9fb', '#e4f4f8']
-const AVATAR_TEXT = ['#1b4fb0', '#b3203a', '#11744a', '#8a5a00', '#5b3cb0', '#0e6577']
+// 흑백 디자인: 회색 단계만 쓴다
+const AVATAR_COLORS = ['#f1f1f3', '#ececef', '#f4f4f6', '#e8e8eb', '#efeff2', '#eaeaed']
+const AVATAR_TEXT = ['#111111', '#111111', '#111111', '#111111', '#111111', '#111111']
 
 /** 종목 로고 대신 이름 첫 글자를 둥근 칸에 보여 준다 */
 export function StockAvatar({ code, name, size = 44 }: { code: string; name: string; size?: number }) {
