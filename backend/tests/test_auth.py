@@ -136,3 +136,14 @@ def test_admin_cannot_change_self(client):
     me = client.get("/api/me").json()
     assert client.post(f"/api/admin/users/{me['id']}/reject").status_code == 400
     assert client.post("/api/admin/users/999/approve").status_code == 404
+
+
+def test_account_locks_even_when_ip_changes(client):
+    """IP를 바꿔 가며 맞혀 봐도 같은 아이디는 10번 틀리면 잠긴다."""
+    for i in range(10):
+        auth._failed.pop("ip:testclient", None)  # 테스트 클라이언트 IP 잠금은 지워서 IP가 바뀐 것처럼
+        client.post("/api/login", json={"username": "mom1", "password": f"wrong{i}"})
+    auth._failed.pop("ip:testclient", None)
+    assert login(client, "mom1", "1234ab").status_code == 429
+    # 다른 아이디는 영향 없음
+    assert login(client, "admin", "admin1").status_code == 200

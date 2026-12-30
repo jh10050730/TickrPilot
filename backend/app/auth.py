@@ -14,7 +14,7 @@ from .db import get_db, now_text
 
 router = APIRouter(prefix="/api", tags=["auth"])
 
-# 틀린 횟수 기록 (서버를 다시 켜면 초기화된다): ip -> (틀린 횟수, 잠금 끝나는 시각)
+# 틀린 횟수 기록 (서버를 다시 켜면 초기화된다): 'ip:..' 또는 'user:..' -> (틀린 횟수, 잠금 끝나는 시각)
 _failed: dict[str, tuple[int, float]] = {}
 
 # 아이디·비밀번호에는 한글을 넣을 수 없다 (영어·숫자·기호는 가능). 이름은 한글 가능.
@@ -110,32 +110,53 @@ def signup(body: SignupBody, conn: sqlite3.Connection = Depends(get_db)):
     return {"ok": True}
 
 
+def _locked_minutes(key: str, now: float) -> int | None:
+    _, locked_until = _failed.get(key, (0, 0.0))
+    if locked_until > now:
+        return int((locked_until - now) // 60) + 1
+    return None
+
+
+def _record_failure(key: str, limit: int, now: float) -> bool:
+    """틀린 횟수를 하나 올린다. 한도에 닿아 잠기면 True."""
+    count, _ = _failed.get(key, (0, 0.0))
+    count += 1
+    if count >= limit:
+        _failed[key] = (0, now + config.LOCKOUT_SECONDS)
+        return True
+    _failed[key] = (count, 0.0)
+    return False
+
+
 @router.post("/login")
 def login(body: Credentials, request: Request, response: Response,
           conn: sqlite3.Connection = Depends(get_db)):
-    ip = request.client.host if request.client else "unknown"
     now = time.time()
-    count, locked_until = _failed.get(ip, (0, 0.0))
+    username = body.username.strip()
+    # 접속 IP와 아이디 둘 다 센다. IP를 속여 바꿔 가며 맞혀 보는 것도 아이디 잠금이 막는다.
+    ip_key = "ip:" + (request.client.host if request.client else "unknown")
+    user_key = "user:" + username.lower()
 
-    if locked_until > now:
-        minutes = int((locked_until - now) // 60) + 1
-        raise HTTPException(429, f"비밀번호를 여러 번 틀렸어요. {minutes}분 뒤에 다시 해 주세요")
+    for key in (ip_key, user_key):
+        minutes = _locked_minutes(key, now)
+        if minutes:
+            raise HTTPException(429, f"비밀번호를 여러 번 틀렸어요. {minutes}분 뒤에 다시 해 주세요")
 
     row = conn.execute(
-        "SELECT id, password_hash, status FROM users WHERE username = ?", (body.username.strip(),)
+        "SELECT id, password_hash, status FROM users WHERE username = ?", (username,)
     ).fetchone()
     stored = row["password_hash"] if row else _DUMMY_HASH
     ok = bcrypt.checkpw(body.password.encode(), stored.encode())
 
     if not (row and ok):
-        count += 1
-        if count >= config.MAX_FAILED_LOGINS:
-            _failed[ip] = (0, now + config.LOCKOUT_SECONDS)
+        locked_ip = _record_failure(ip_key, config.MAX_FAILED_LOGINS, now)
+        locked_user = _record_failure(user_key, config.MAX_FAILED_LOGINS_PER_USER, now)
+        if locked_ip or locked_user:
             raise HTTPException(429, "비밀번호를 여러 번 틀렸어요. 10분 뒤에 다시 해 주세요")
-        _failed[ip] = (count, 0.0)
         raise HTTPException(401, "아이디나 비밀번호가 맞지 않아요")
 
-    _failed.pop(ip, None)
+    _failed.pop(ip_key, None)
+    _failed.pop(user_key, None)
     if row["status"] == "pending":
         raise HTTPException(403, "관리자 승인을 기다리고 있어요")
     if row["status"] != "approved":
@@ -163,6 +184,24 @@ def logout(response: Response):
 def me(user: dict = Depends(current_user)):
     return {"id": user["id"], "username": user["username"], "name": user["name"] or user["username"],
             "role": user["role"]}
+
+
+def ensure_admin_from_env(conn: sqlite3.Connection) -> str:
+    """ADMIN_USERNAME/ADMIN_PASSWORD가 있고 그 아이디가 없으면 관리자로 만든다. 결과를 글로 돌려준다."""
+    username, password = config.ADMIN_USERNAME.strip(), config.ADMIN_PASSWORD
+    if not username or not password:
+        return "skip"
+    if conn.execute("SELECT 1 FROM users WHERE username = ?", (username,)).fetchone():
+        return "exists"
+    problem = check_new_account(username, password, config.ADMIN_NAME.strip())
+    if problem:
+        return f"invalid: {problem}"
+    conn.execute(
+        "INSERT INTO users (username, name, password_hash, role, status, created_at)"
+        " VALUES (?, ?, ?, 'admin', 'approved', ?)",
+        (username, config.ADMIN_NAME.strip(), hash_password(password), now_text()),
+    )
+    return "created"
 
 
 # ---- 관리자: 가입 신청 승인 ----
