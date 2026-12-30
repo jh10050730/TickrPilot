@@ -1,3 +1,4 @@
+import ThemeToggle from '../components/ThemeToggle'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { api, ApiError } from '../api'
 
@@ -91,6 +92,7 @@ export default function Login({ onSuccess }: { onSuccess: () => void }) {
       </aside>
 
       <main className="auth-panel">
+        <ThemeToggle className="auth-theme icon-only" />
         {mode === 'sent' ? (
           <div className="auth-box fade-in">
             <span className="auth-check" aria-hidden="true">

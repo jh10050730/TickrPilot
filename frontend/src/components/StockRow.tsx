@@ -2,18 +2,15 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { direction, rateText, won } from '../format'
 
-// 흑백 디자인: 회색 단계만 쓴다
-const AVATAR_COLORS = ['#f1f1f3', '#ececef', '#f4f4f6', '#e8e8eb', '#efeff2', '#eaeaed']
-const AVATAR_TEXT = ['#111111', '#111111', '#111111', '#111111', '#111111', '#111111']
 
 /** 종목 로고 대신 이름 첫 글자를 둥근 칸에 보여 준다 */
 export function StockAvatar({ code, name, size = 44 }: { code: string; name: string; size?: number }) {
-  const n = [...code].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_COLORS.length
   return (
     <span
       className="avatar"
       aria-hidden="true"
-      style={{ width: size, height: size, background: AVATAR_COLORS[n], color: AVATAR_TEXT[n], fontSize: size * 0.42 }}
+      data-code={code}
+      style={{ width: size, height: size, fontSize: size * 0.42 }}
     >
       {name.replace(/^(KODEX|TIGER|KBSTAR|ACE|SOL|RISE|HANARO|ARIRANG|PLUS)\s*/, '').slice(0, 1)}
     </span>

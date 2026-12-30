@@ -6,6 +6,7 @@ import {
   type IChartApi,
 } from 'lightweight-charts'
 import { useEffect, useRef } from 'react'
+import { useTheme } from '../theme'
 
 export type Candle = {
   date: string
@@ -16,20 +17,26 @@ export type Candle = {
   volume: number
 }
 
-const UP = '#e0283c'
-const DOWN = '#1b64da'
+const COLORS = {
+  light: { bg: '#ffffff', text: '#333333', grid: '#f0f0f2', border: '#d9d9de', up: '#e0283c', down: '#1b64da', upVol: 'rgba(224,40,60,0.45)', downVol: 'rgba(27,100,218,0.45)' },
+  dark: { bg: '#161618', text: '#c8c8ce', grid: '#232327', border: '#3a3a40', up: '#ff5a68', down: '#4c8dff', upVol: 'rgba(255,90,104,0.45)', downVol: 'rgba(76,141,255,0.45)' },
+}
 
 /** 캔들 그래프(위) + 거래된 주식 수(아래). TradingView 출처 로고는 켜 둔다. */
 export default function PriceChart({ candles }: { candles: Candle[] }) {
   const box = useRef<HTMLDivElement>(null)
+  const theme = useTheme()
 
   useEffect(() => {
     if (!box.current) return
+    const k = COLORS[theme]
+    const UP = k.up
+    const DOWN = k.down
     const chart: IChartApi = createChart(box.current, {
       autoSize: true,
       layout: {
-        background: { type: ColorType.Solid, color: '#ffffff' },
-        textColor: '#333333',
+        background: { type: ColorType.Solid, color: k.bg },
+        textColor: k.text,
         fontSize: 14,
         attributionLogo: true,
       },
@@ -37,9 +44,9 @@ export default function PriceChart({ candles }: { candles: Candle[] }) {
         locale: 'ko-KR',
         priceFormatter: (p: number) => Math.round(p).toLocaleString('ko-KR'),
       },
-      grid: { vertLines: { color: '#f0f0f0' }, horzLines: { color: '#f0f0f0' } },
-      timeScale: { borderColor: '#cccccc' },
-      rightPriceScale: { borderColor: '#cccccc' },
+      grid: { vertLines: { color: k.grid }, horzLines: { color: k.grid } },
+      timeScale: { borderColor: k.border },
+      rightPriceScale: { borderColor: k.border },
       // 부모님이 실수로 그래프를 움직이지 않도록 끌기·확대를 끈다
       handleScroll: false,
       handleScale: false,
@@ -70,7 +77,7 @@ export default function PriceChart({ candles }: { candles: Candle[] }) {
       candles.map((c) => ({
         time: c.date,
         value: c.volume,
-        color: c.close >= c.open ? 'rgba(214,0,0,0.5)' : 'rgba(0,81,199,0.5)',
+        color: c.close >= c.open ? k.upVol : k.downVol,
       })),
     )
     chart.panes()[0]?.setStretchFactor(3)
@@ -78,7 +85,7 @@ export default function PriceChart({ candles }: { candles: Candle[] }) {
 
     chart.timeScale().fitContent()
     return () => chart.remove()
-  }, [candles])
+  }, [candles, theme])
 
   return <div ref={box} className="chart" />
 }

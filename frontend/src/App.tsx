@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { api, setUnauthorizedHandler } from './api'
+import ThemeToggle from './components/ThemeToggle'
 import BottomNav from './components/BottomNav'
 import TopSearch from './components/TopSearch'
 import Admin from './pages/Admin'
@@ -47,6 +48,7 @@ export default function App() {
         extra={
           <div className="nav-user">
             <span>{me.name} 님</span>
+            <ThemeToggle />
             <button type="button" className="link-button" onClick={logout}>
               나가기
             </button>

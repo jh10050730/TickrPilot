@@ -1,3 +1,4 @@
+import ThemeToggle from '../components/ThemeToggle'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError } from '../api'
@@ -50,9 +51,12 @@ export default function Home({ me, onLogout }: { me: Me; onLogout: () => void })
     <div className="home">
       <header className="page-head mobile-only">
         <span className="brand">TickrPilot</span>
-        <button type="button" className="link-button" onClick={onLogout}>
-          나가기
-        </button>
+        <span className="head-actions">
+          <ThemeToggle className="icon-only" />
+          <button type="button" className="link-button" onClick={onLogout}>
+            나가기
+          </button>
+        </span>
       </header>
       <h1 className="greeting">{me.name} 님, 안녕하세요</h1>
 
